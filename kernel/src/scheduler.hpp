@@ -8,6 +8,8 @@ namespace nova::scheduler {
 
 using TaskEntry = void (*)();
 
+enum class TaskState { Runnable, Blocked, Finished };
+
 bool initialize();
 bool create_kernel_task(TaskEntry entry);
 std::size_t kernel_task_count();
