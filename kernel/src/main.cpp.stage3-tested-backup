@@ -1,0 +1,473 @@
+
+#include <cstdint>
+#include <cstddef>
+#include <limine.h>
+#include "logger.hpp"
+#include "interrupts.hpp"
+
+// ============================================================
+// LIMINE BOOT PROTOCOL REQUESTS
+// ============================================================
+
+namespace {
+
+__attribute__((used, section(".limine_requests")))
+volatile std::uint64_t limine_base_revision[] =
+    LIMINE_BASE_REVISION(6);
+
+__attribute__((used, section(".limine_requests")))
+volatile limine_framebuffer_request framebuffer_request = {
+    .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
+    .revision = 0,
+    .response = nullptr
+};
+
+__attribute__((used, section(".limine_requests_start")))
+volatile std::uint64_t limine_requests_start_marker[] =
+    LIMINE_REQUESTS_START_MARKER;
+
+__attribute__((used, section(".limine_requests_end")))
+volatile std::uint64_t limine_requests_end_marker[] =
+    LIMINE_REQUESTS_END_MARKER;
+
+void hcf();
+
+}
+
+// ============================================================
+// C++ ABI SUPPORT
+// ============================================================
+
+extern "C" {
+    int __cxa_atexit(void (*)(void *), void *, void *) {
+        return 0;
+    }
+
+    void __cxa_pure_virtual() {
+        hcf();
+    }
+
+    void __cxa_deleted_virtual() {
+        hcf();
+    }
+
+    void *__dso_handle;
+
+    int __cxa_guard_acquire(std::uint64_t *guard) {
+        return *reinterpret_cast<std::uint8_t *>(guard) == 0;
+    }
+
+    void __cxa_guard_release(std::uint64_t *guard) {
+        *reinterpret_cast<std::uint8_t *>(guard) = 1;
+    }
+}
+
+extern void (*__init_array[])();
+extern void (*__init_array_end[])();
+
+// ============================================================
+// FRAMEBUFFER, FONT AND DISPLAY HELPERS
+// ============================================================
+
+namespace {
+
+void hcf() {
+    for (;;) {
+#if defined(__x86_64__)
+        asm volatile("hlt");
+#elif defined(__aarch64__) || defined(__riscv)
+        asm volatile("wfi");
+#elif defined(__loongarch64)
+        asm volatile("idle 0");
+#endif
+    }
+}
+
+std::uint32_t fb_channel(
+    std::uint8_t value,
+    std::uint8_t mask_size,
+    std::uint8_t mask_shift
+) {
+    if (mask_size == 0) {
+        return 0;
+    }
+
+    const std::uint64_t max =
+        (std::uint64_t{1} << mask_size) - 1;
+
+    return static_cast<std::uint32_t>(
+        ((static_cast<std::uint64_t>(value) * max / 255)
+         << mask_shift)
+    );
+}
+
+std::uint32_t fb_pixel(
+    limine_framebuffer *fb,
+    std::uint8_t red,
+    std::uint8_t green,
+    std::uint8_t blue
+) {
+    return fb_channel(red, fb->red_mask_size, fb->red_mask_shift)
+         | fb_channel(green, fb->green_mask_size, fb->green_mask_shift)
+         | fb_channel(blue, fb->blue_mask_size, fb->blue_mask_shift);
+}
+
+struct Glyph {
+    char character;
+    std::uint8_t rows[7];
+};
+
+// 5 x 7 bitmap font.
+constexpr Glyph font[] = {
+    {'A', {14,17,17,31,17,17,17}},
+    {'B', {30,17,17,30,17,17,30}},
+    {'C', {14,17,16,16,16,17,14}},
+    {'D', {30,17,17,17,17,17,30}},
+    {'E', {31,16,16,30,16,16,31}},
+    {'F', {31,16,16,30,16,16,16}},
+    {'G', {14,17,16,23,17,17,15}},
+    {'H', {17,17,17,31,17,17,17}},
+    {'I', {31,4,4,4,4,4,31}},
+    {'J', {7,2,2,2,18,18,12}},
+    {'K', {17,18,20,24,20,18,17}},
+    {'L', {16,16,16,16,16,16,31}},
+    {'M', {17,27,21,21,17,17,17}},
+    {'N', {17,25,21,19,17,17,17}},
+    {'O', {14,17,17,17,17,17,14}},
+    {'P', {30,17,17,30,16,16,16}},
+    {'Q', {14,17,17,17,21,18,13}},
+    {'R', {30,17,17,30,20,18,17}},
+    {'S', {15,16,16,14,1,1,30}},
+    {'T', {31,4,4,4,4,4,4}},
+    {'U', {17,17,17,17,17,17,14}},
+    {'V', {17,17,17,17,17,10,4}},
+    {'W', {17,17,17,21,21,21,10}},
+    {'X', {17,17,10,4,10,17,17}},
+    {'Y', {17,17,10,4,4,4,4}},
+    {'Z', {31,1,2,4,8,16,31}},
+
+    {'0', {14,17,19,21,25,17,14}},
+    {'1', {4,12,4,4,4,4,14}},
+    {'2', {14,17,1,2,4,8,31}},
+    {'3', {30,1,1,14,1,1,30}},
+    {'4', {2,6,10,18,31,2,2}},
+    {'5', {31,16,16,30,1,1,30}},
+    {'6', {14,16,16,30,17,17,14}},
+    {'7', {31,1,2,4,8,8,8}},
+    {'8', {14,17,17,14,17,17,14}},
+    {'9', {14,17,17,15,1,1,14}},
+
+    {'.', {0,0,0,0,0,12,12}},
+    {':', {0,12,12,0,12,12,0}},
+    {'-', {0,0,0,31,0,0,0}},
+    {'/', {1,2,2,4,8,8,16}},
+    {' ', {0,0,0,0,0,0,0}}
+};
+
+void fb_fill(limine_framebuffer *fb, std::uint32_t color) {
+    auto *pixels =
+        static_cast<volatile std::uint32_t *>(fb->address);
+
+    const std::size_t stride = fb->pitch / 4;
+
+    for (std::size_t y = 0; y < fb->height; ++y) {
+        for (std::size_t x = 0; x < fb->width; ++x) {
+            pixels[y * stride + x] = color;
+        }
+    }
+}
+
+void fb_rect(
+    limine_framebuffer *fb,
+    std::size_t x,
+    std::size_t y,
+    std::size_t width,
+    std::size_t height,
+    std::uint32_t color
+) {
+    if (x >= fb->width || y >= fb->height) {
+        return;
+    }
+
+    if (width > fb->width - x) {
+        width = fb->width - x;
+    }
+
+    if (height > fb->height - y) {
+        height = fb->height - y;
+    }
+
+    auto *pixels =
+        static_cast<volatile std::uint32_t *>(fb->address);
+
+    const std::size_t stride = fb->pitch / 4;
+
+    for (std::size_t row = 0; row < height; ++row) {
+        for (std::size_t col = 0; col < width; ++col) {
+            pixels[(y + row) * stride + x + col] = color;
+        }
+    }
+}
+
+void fb_char(
+    limine_framebuffer *fb,
+    std::size_t x,
+    std::size_t y,
+    char character,
+    std::uint32_t color,
+    std::size_t scale
+) {
+    const Glyph *glyph = nullptr;
+
+    if (character >= 'a' && character <= 'z') {
+        character = static_cast<char>(
+            character - 'a' + 'A'
+        );
+    }
+
+    for (const auto &candidate : font) {
+        if (candidate.character == character) {
+            glyph = &candidate;
+            break;
+        }
+    }
+
+    if (glyph == nullptr) {
+        return;
+    }
+
+    for (std::size_t row = 0; row < 7; ++row) {
+        for (std::size_t col = 0; col < 5; ++col) {
+            if (glyph->rows[row] & (1u << (4 - col))) {
+                fb_rect(
+                    fb,
+                    x + col * scale,
+                    y + row * scale,
+                    scale,
+                    scale,
+                    color
+                );
+            }
+        }
+    }
+}
+
+void fb_text(
+    limine_framebuffer *fb,
+    std::size_t x,
+    std::size_t y,
+    const char *text,
+    std::uint32_t color,
+    std::size_t scale
+) {
+    if (text == nullptr) {
+        return;
+    }
+
+    while (*text != '\0') {
+        fb_char(fb, x, y, *text, color, scale);
+        x += 6 * scale;
+        ++text;
+    }
+}
+
+// ============================================================
+// NOVA-OS STARTUP SCREEN
+// ============================================================
+
+void fb_nova_screen(limine_framebuffer *fb) {
+    const auto background = fb_pixel(fb, 8, 12, 28);
+    const auto white = fb_pixel(fb, 235, 242, 255);
+    const auto blue = fb_pixel(fb, 65, 145, 255);
+    const auto muted = fb_pixel(fb, 145, 165, 195);
+    const auto green = fb_pixel(fb, 80, 220, 155);
+
+    fb_fill(fb, background);
+
+    fb_rect(fb, 0, 0, fb->width, 5, blue);
+
+    const std::size_t left = fb->width / 10;
+    const std::size_t top = fb->height / 5;
+
+    fb_text(fb, left, top, "NOVA-OS", blue, 5);
+
+    fb_text(
+        fb, left, top + 55,
+        "NEXT GENERATION OPERATING SYSTEM",
+        white, 2
+    );
+
+    fb_rect(
+        fb, left, top + 85,
+        fb->width * 3 / 5, 2, blue
+    );
+
+    fb_text(
+        fb, left, top + 115,
+        "VERSION 0.1.0",
+        muted, 2
+    );
+
+    fb_text(
+        fb, left, top + 155,
+        "KERNEL INITIALIZED",
+        green, 2
+    );
+
+    fb_text(
+        fb, left, top + 185,
+        "FRAMEBUFFER ACTIVE",
+        green, 2
+    );
+
+    fb_text(
+        fb, left, top + 215,
+        "SYSTEM HALTED - DEVELOPMENT MODE",
+        muted, 2
+    );
+
+    fb_text(
+        fb, left, fb->height - 35,
+        "NOVA-OS / X86-64",
+        muted, 1
+    );
+}
+
+// ============================================================
+// FRAMEBUFFER LOGGER SINK
+// ============================================================
+
+limine_framebuffer *log_framebuffer = nullptr;
+std::size_t log_y = 0;
+
+void framebuffer_log(
+    nova::LogLevel level,
+    const char *message
+) {
+    if (log_framebuffer == nullptr || message == nullptr) {
+        return;
+    }
+
+    const char *prefix = "INFO:";
+    std::uint32_t color =
+        fb_pixel(log_framebuffer, 80, 220, 155);
+
+    switch (level) {
+        case nova::LogLevel::INFO:
+            prefix = "INFO:";
+            break;
+
+        case nova::LogLevel::WARNING:
+            prefix = "WARN:";
+            color = fb_pixel(log_framebuffer, 255, 190, 70);
+            break;
+
+        case nova::LogLevel::ERROR:
+            prefix = "ERROR:";
+            color = fb_pixel(log_framebuffer, 255, 90, 90);
+            break;
+    }
+
+    // Avoid writing outside the framebuffer.
+    if (log_y >= log_framebuffer->height ||
+        log_framebuffer->height - log_y <= 18) {
+        return;
+    }
+
+    const std::size_t left = log_framebuffer->width / 10;
+
+    fb_text(
+        log_framebuffer,
+        left,
+        log_y,
+        prefix,
+        color,
+        1
+    );
+
+    fb_text(
+        log_framebuffer,
+        left + 42,
+        log_y,
+        message,
+        color,
+        1
+    );
+
+    log_y += 18;
+}
+
+} // namespace
+
+// ============================================================
+// KERNEL ENTRY POINT
+// ============================================================
+
+extern "C" void kmain() {
+    // Check boot protocol support.
+    if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
+        hcf();
+    }
+
+    // Run global C++ constructors.
+    for (
+        std::size_t i = 0;
+        &__init_array[i] != __init_array_end;
+        ++i
+    ) {
+        __init_array[i]();
+    }
+
+    // Verify that the bootloader supplied a framebuffer.
+    if (framebuffer_request.response == nullptr ||
+        framebuffer_request.response->framebuffer_count < 1) {
+        hcf();
+    }
+
+    // Initialize every available supported framebuffer.
+    for (
+        std::uint64_t i = 0;
+        i < framebuffer_request.response->framebuffer_count;
+        ++i
+    ) {
+        limine_framebuffer *framebuffer =
+            framebuffer_request.response->framebuffers[i];
+
+        if (framebuffer == nullptr ||
+            framebuffer->address == nullptr ||
+            framebuffer->memory_model != LIMINE_FRAMEBUFFER_RGB ||
+            framebuffer->bpp != 32 ||
+            framebuffer->pitch < framebuffer->width * 4) {
+            hcf();
+        }
+
+        fb_nova_screen(framebuffer);
+
+        // Attach the logger to this framebuffer.
+        log_framebuffer = framebuffer;
+        log_y = framebuffer->height * 3 / 5;
+
+        nova::set_log_sink(framebuffer_log);
+
+        nova::log(
+            nova::LogLevel::INFO,
+            "Kernel initialized"
+        );
+
+        nova::log(
+            nova::LogLevel::INFO,
+            "Framebuffer active"
+        );
+
+        nova::log(
+            nova::LogLevel::INFO,
+            "Logger online"
+        );
+    }
+
+    // Initialize CPU exception handling after the framebuffer logger is ready.
+    nova::initialize_interrupts();
+
+    // The kernel has no scheduler or desktop yet.
+    hcf();
+}

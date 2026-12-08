@@ -1,0 +1,178 @@
+#include "interrupts.hpp"
+#include "logger.hpp"
+
+#include <cstdint>
+#include <cstddef>
+
+namespace {
+
+struct __attribute__((packed)) IdtEntry {
+    std::uint16_t offset_low;
+    std::uint16_t selector;
+    std::uint8_t ist;
+    std::uint8_t attributes;
+    std::uint16_t offset_middle;
+    std::uint32_t offset_high;
+    std::uint32_t reserved;
+};
+
+struct __attribute__((packed)) Idtr {
+    std::uint16_t limit;
+    std::uint64_t base;
+};
+
+static IdtEntry idt[256]{};
+
+using Isr = void (*)();
+
+#define DECLARE_ISR(n) extern "C" void isr_stub_##n();
+DECLARE_ISR(0)
+DECLARE_ISR(1)
+DECLARE_ISR(2)
+DECLARE_ISR(3)
+DECLARE_ISR(4)
+DECLARE_ISR(5)
+DECLARE_ISR(6)
+DECLARE_ISR(7)
+DECLARE_ISR(8)
+DECLARE_ISR(9)
+DECLARE_ISR(10)
+DECLARE_ISR(11)
+DECLARE_ISR(12)
+DECLARE_ISR(13)
+DECLARE_ISR(14)
+DECLARE_ISR(15)
+DECLARE_ISR(16)
+DECLARE_ISR(17)
+DECLARE_ISR(18)
+DECLARE_ISR(19)
+DECLARE_ISR(20)
+DECLARE_ISR(21)
+DECLARE_ISR(22)
+DECLARE_ISR(23)
+DECLARE_ISR(24)
+DECLARE_ISR(25)
+DECLARE_ISR(26)
+DECLARE_ISR(27)
+DECLARE_ISR(28)
+DECLARE_ISR(29)
+DECLARE_ISR(30)
+DECLARE_ISR(31)
+#undef DECLARE_ISR
+
+static Isr const exception_stubs[32] = {
+    isr_stub_0,  isr_stub_1,  isr_stub_2,  isr_stub_3,
+    isr_stub_4,  isr_stub_5,  isr_stub_6,  isr_stub_7,
+    isr_stub_8,  isr_stub_9,  isr_stub_10, isr_stub_11,
+    isr_stub_12, isr_stub_13, isr_stub_14, isr_stub_15,
+    isr_stub_16, isr_stub_17, isr_stub_18, isr_stub_19,
+    isr_stub_20, isr_stub_21, isr_stub_22, isr_stub_23,
+    isr_stub_24, isr_stub_25, isr_stub_26, isr_stub_27,
+    isr_stub_28, isr_stub_29, isr_stub_30, isr_stub_31
+};
+
+static void set_idt_gate(
+    std::uint8_t vector,
+    Isr handler,
+    std::uint16_t code_selector
+) {
+    const std::uintptr_t address =
+        reinterpret_cast<std::uintptr_t>(handler);
+
+    idt[vector].offset_low =
+        static_cast<std::uint16_t>(address & 0xFFFF);
+
+    idt[vector].selector = code_selector;
+    idt[vector].ist = 0;
+    idt[vector].attributes = 0x8E;
+
+    idt[vector].offset_middle =
+        static_cast<std::uint16_t>((address >> 16) & 0xFFFF);
+
+    idt[vector].offset_high =
+        static_cast<std::uint32_t>((address >> 32) & 0xFFFFFFFF);
+
+    idt[vector].reserved = 0;
+}
+
+static const char *exception_name(std::uint64_t vector) {
+    switch (vector) {
+        case 0:  return "Divide error";
+        case 1:  return "Debug exception";
+        case 2:  return "Non-maskable interrupt";
+        case 3:  return "Breakpoint";
+        case 4:  return "Overflow";
+        case 5:  return "Bound range exceeded";
+        case 6:  return "Invalid opcode";
+        case 7:  return "Device not available";
+        case 8:  return "Double fault";
+        case 9:  return "Reserved exception";
+        case 10: return "Invalid TSS";
+        case 11: return "Segment not present";
+        case 12: return "Stack-segment fault";
+        case 13: return "General protection fault";
+        case 14: return "Page fault";
+        case 15: return "Reserved exception";
+        case 16: return "x87 floating-point exception";
+        case 17: return "Alignment check";
+        case 18: return "Machine check";
+        case 19: return "SIMD floating-point exception";
+        case 20: return "Virtualization exception";
+        case 21: return "Control protection exception";
+        case 22: return "Reserved exception";
+        case 23: return "Reserved exception";
+        case 24: return "Reserved exception";
+        case 25: return "Reserved exception";
+        case 26: return "Reserved exception";
+        case 27: return "Reserved exception";
+        case 28: return "Hypervisor injection exception";
+        case 29: return "VMM communication exception";
+        case 30: return "Security exception";
+        default: return "Reserved or unsupported exception";
+    }
+}
+
+} // namespace
+
+namespace nova {
+
+void initialize_interrupts() {
+    // Keep maskable interrupts disabled while setting up the IDT.
+    asm volatile("cli" : : : "memory");
+
+    std::uint16_t code_selector = 0;
+    asm volatile("mov %%cs, %0" : "=r"(code_selector));
+
+    for (std::uint8_t vector = 0; vector < 32; ++vector) {
+        set_idt_gate(vector, exception_stubs[vector], code_selector);
+    }
+
+    const Idtr idtr = {
+        static_cast<std::uint16_t>(sizeof(idt) - 1),
+        reinterpret_cast<std::uint64_t>(&idt[0])
+    };
+
+    asm volatile("lidt %0" : : "m"(idtr) : "memory");
+
+    log(LogLevel::INFO, "IDT initialized");
+    log(LogLevel::INFO, "CPU exception handlers ready");
+}
+
+} // namespace nova
+
+extern "C" void nova_exception_handler(
+    std::uint64_t vector,
+    std::uint64_t error_code
+) {
+    nova::log(nova::LogLevel::ERROR, "FATAL CPU EXCEPTION");
+    nova::log(nova::LogLevel::ERROR, exception_name(vector));
+
+    // Numeric error-code formatting can be added when the kernel has a
+    // suitable integer-to-text helper.
+    (void)error_code;
+
+    // Fatal exceptions are not recoverable in this initial kernel.
+    for (;;) {
+        asm volatile("cli; hlt");
+    }
+}

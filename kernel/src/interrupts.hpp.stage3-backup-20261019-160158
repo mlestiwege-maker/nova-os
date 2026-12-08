@@ -1,0 +1,10 @@
+#ifndef INTERRUPTS_HPP
+#define INTERRUPTS_HPP
+
+namespace nova {
+
+void initialize_interrupts();
+
+}
+
+#endif

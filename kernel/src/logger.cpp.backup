@@ -1,0 +1,29 @@
+
+#include "logger.hpp"
+
+namespace nova {
+
+void log(LogLevel level, const char* message) {
+    const char* prefix = "[INFO] ";
+
+    switch (level) {
+        case LogLevel::INFO:
+            prefix = "[INFO] ";
+            break;
+
+        case LogLevel::WARNING:
+            prefix = "[WARN] ";
+            break;
+
+        case LogLevel::ERROR:
+            prefix = "[ERROR] ";
+            break;
+    }
+
+    // Temporary implementation.
+    // The framebuffer console will be connected next.
+    (void)prefix;
+    (void)message;
+}
+
+}

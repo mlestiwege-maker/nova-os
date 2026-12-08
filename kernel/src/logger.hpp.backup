@@ -1,0 +1,14 @@
+
+#pragma once
+
+namespace nova {
+
+enum class LogLevel {
+    INFO,
+    WARNING,
+    ERROR
+};
+
+void log(LogLevel level, const char* message);
+
+}
