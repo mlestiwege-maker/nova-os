@@ -530,6 +530,7 @@ struct DesktopWindow {
     std::size_t restore_width;
     std::size_t restore_height;
     bool visible;
+    bool focused;
     bool dragging;
     bool resizing;
     bool maximized;
@@ -2004,6 +2005,7 @@ void framebuffer_mouse_event(std::int16_t dx, std::int16_t dy,
         mouse_x < desktop_window.x + desktop_window.width &&
         mouse_y >= desktop_window.y &&
         mouse_y < desktop_window.y + desktop_window.height) {
+        desktop_window.focused = true;
         const std::size_t close_left =
             desktop_window.x + desktop_window.width - 30;
         if (mouse_y < desktop_window.y + 31 && mouse_x >= close_left) {
