@@ -298,7 +298,7 @@ void initialize_timer(const void *rsdp) {
     outb(0xA1, 0xFF);
 
     // Program PIT channel 0 for approximately 100 interrupts per second.
-    constexpr std::uint32_t pit_frequency = 100;
+    constexpr std::uint32_t pit_frequency = 200;
     constexpr std::uint16_t divisor =
         static_cast<std::uint16_t>(1193182 / pit_frequency);
     outb(0x43, 0x36); // Channel 0, low/high byte, square-wave mode.
