@@ -18,7 +18,7 @@ struct Task {
     std::uint64_t *interrupt_stack;
     std::uint64_t stack_physical;
     nova::scheduler::TaskEntry entry;
-    bool runnable;
+    nova::scheduler::TaskState state;
 };
 
 Task tasks[max_tasks]{};
@@ -30,7 +30,7 @@ bool started = false;
 std::size_t next_runnable(std::size_t from) {
     for (std::size_t step = 1; step <= task_count; ++step) {
         const std::size_t candidate = (from + step) % task_count;
-        if (tasks[candidate].runnable) return candidate;
+        if (tasks[candidate].state == nova::scheduler::TaskState::Runnable) return candidate;
     }
     return no_task;
 }
@@ -79,7 +79,7 @@ bool create_kernel_task(TaskEntry entry) {
     frame[19] = stack_selector;
     *reinterpret_cast<std::uint64_t *>(entry_stack) = 0;
 
-    tasks[task_count++] = {frame, physical_stack, entry, true};
+    tasks[task_count++] = {frame, physical_stack, entry, nova::scheduler::TaskState::Runnable};
     return true;
 }
 
