@@ -5,7 +5,14 @@
 
 namespace nova::syscall {
 
+enum class Number : std::uint64_t {
+    Exit = 0,
+    Write = 1,
+    Read = 2,
+};
+
 void initialize();
+std::uint64_t dispatch(Number number, std::uint64_t arg0, std::uint64_t arg1);
 
 }
 
