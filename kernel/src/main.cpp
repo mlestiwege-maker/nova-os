@@ -10,6 +10,16 @@
 #include "console.hpp"
 #include "ramfs.hpp"
 #include "ata.hpp"
+#include "pci.hpp"
+#include "syscall.hpp"
+#include "usermode.hpp"
+#include "vfs.hpp"
+#include "ext2.hpp"
+#include "network.hpp"
+#include "graphics.hpp"
+#include "window_manager.hpp"
+#include "desktop.hpp"
+#include "panic.hpp"
 
 // ============================================================
 // LIMINE BOOT PROTOCOL REQUESTS
@@ -2521,6 +2531,15 @@ extern "C" void kmain() {
 
     // Initialize CPU exception handling after the framebuffer logger is ready.
     nova::initialize_interrupts();
+    nova::pci::initialize();
+    nova::syscall::initialize();
+    nova::usermode::initialize();
+    nova::vfs::initialize();
+    nova::ext2::initialize();
+    nova::network::initialize();
+    nova::graphics::initialize();
+    nova::window_manager::initialize();
+    nova::desktop::initialize();
     if (rsdp_request.response == nullptr || rsdp_request.response->address == nullptr) {
         nova::log(nova::LogLevel::ERROR, "ACPI RSDP unavailable");
         hcf();
