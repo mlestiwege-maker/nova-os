@@ -342,6 +342,9 @@ extern "C" std::uint64_t *nova_timer_irq_handler(std::uint64_t *saved_stack) {
     if (ticks == 1) {
         nova::log(nova::LogLevel::INFO, "PIT timer interrupt received");
     }
+    if (saved_stack == nullptr) {
+        return nullptr;
+    }
     return nova::scheduler::schedule_from_interrupt(saved_stack);
 }
 
