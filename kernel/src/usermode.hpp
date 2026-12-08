@@ -4,6 +4,7 @@
 namespace nova::usermode {
 
 void initialize();
+void enter_user_mode();
 
 }
 
