@@ -531,6 +531,7 @@ struct DesktopWindow {
     std::size_t restore_height;
     bool visible;
     bool focused;
+    std::size_t z_order;
     bool dragging;
     bool resizing;
     bool maximized;
