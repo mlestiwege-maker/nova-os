@@ -2381,14 +2381,26 @@ bool memory_allocator_self_check() {
 
 void scheduler_task_a() {
     nova::log(nova::LogLevel::INFO, "Kernel task A running");
+    std::uint64_t last = 0;
     for (;;) {
+        const std::uint64_t now = nova::timer_ticks();
+        if (now - last >= 100) {
+            last = now;
+            nova::log(nova::LogLevel::INFO, "Kernel task A tick");
+        }
         asm volatile("hlt");
     }
 }
 
 void scheduler_task_b() {
     nova::log(nova::LogLevel::INFO, "Kernel task B running");
+    std::uint64_t last = 0;
     for (;;) {
+        const std::uint64_t now = nova::timer_ticks();
+        if (now - last >= 100) {
+            last = now;
+            nova::log(nova::LogLevel::INFO, "Kernel task B tick");
+        }
         asm volatile("hlt");
     }
 }
