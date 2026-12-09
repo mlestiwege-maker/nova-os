@@ -474,7 +474,7 @@ void fb_nova_screen(limine_framebuffer *fb) {
     const char *card_titles[3] = {"TERMINAL", "FILE MANAGER", "SYSTEM MONITOR"};
     const char *card_status[3] = {"OPEN COMMAND LINE", "BROWSE RAM FILES",
                                   "VIEW SYSTEM STATUS"};
-    for (std::size_t i = 0; i < 3; ++i) {
+    for (std::size_t i = 0; i < 4; ++i) {
         const std::size_t card_x = left + i * (card_width + card_gap);
         fb_rect(fb, card_x, card_y, card_width, card_height, panel);
         fb_rect(fb, card_x, card_y, card_width, 1, panel_edge);
@@ -2323,13 +2323,15 @@ void framebuffer_mouse_event(std::int16_t dx, std::int16_t dy,
     for (std::size_t i = 0; i < 3; ++i) {
         const std::size_t card_x = left + i * (card_width + gap);
         if (mouse_x < card_x || mouse_x >= card_x + card_width) continue;
-        static constexpr WindowKind apps[3] = {
-            WindowKind::TERMINAL, WindowKind::FILES, WindowKind::MONITOR
+        static constexpr WindowKind apps[4] = {
+            WindowKind::TERMINAL, WindowKind::FILES, WindowKind::MONITOR,
+            WindowKind::SETTINGS
         };
-        static constexpr const char *messages[3] = {
+        static constexpr const char *messages[4] = {
             "Terminal window opened",
             "RAM filesystem window opened",
-            "System monitor window opened"
+            "System monitor window opened",
+            "Settings window opened"
         };
         open_desktop_window(apps[i]);
         nova::log(nova::LogLevel::INFO, messages[i]);
