@@ -98,7 +98,7 @@ void render_windows() {
         if (!slots[i].used || !slots[i].window.visible) continue;
         for (int y = 0; y < 20; ++y) {
             for (int x = 0; x < (int)slots[i].window.width; ++x) {
-                nova::graphics::draw_pixel(slots[i].window.x + x, slots[i].window.y + y, 0x00224488);
+                nova::graphics::draw_pixel(slots[i].window.x + x, slots[i].window.y + y, 0x00FF0000);
             }
         }
     }
