@@ -19,4 +19,9 @@ void focus_window(std::size_t id) {
     log(LogLevel::INFO, "Window focused (stub)");
 }
 
+void close_window(std::size_t id) {
+    (void)id;
+    log(LogLevel::INFO, "Window closed (stub)");
+}
+
 }
