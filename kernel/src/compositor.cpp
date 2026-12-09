@@ -1,5 +1,6 @@
 #include "compositor.hpp"
 #include "desktop.hpp"
+#include "window_manager.hpp"
 #include "logger.hpp"
 
 namespace nova::compositor {
@@ -10,6 +11,7 @@ void initialize() {
 
 void compose() {
     nova::desktop::render();
+    nova::window_manager::render_windows();
     log(LogLevel::INFO, "Compositor compose");
 }
 
