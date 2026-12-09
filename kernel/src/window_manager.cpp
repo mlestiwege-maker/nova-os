@@ -1,6 +1,8 @@
 #include "window_manager.hpp"
 #include "logger.hpp"
 
+#include <cstddef>
+
 namespace {
 
 struct Window {
@@ -9,6 +11,8 @@ struct Window {
     std::size_t height;
     bool used;
     bool focused;
+    bool minimized;
+    bool maximized;
 };
 
 Window windows[8]{};
@@ -30,6 +34,8 @@ void create_window(const char *title, std::size_t width, std::size_t height) {
             windows[i].height = height;
             windows[i].used = true;
             windows[i].focused = true;
+            windows[i].minimized = false;
+            windows[i].maximized = false;
             log(LogLevel::INFO, "Window created");
             return;
         }
@@ -48,6 +54,19 @@ void close_window(std::size_t id) {
     if (id >= 8 || !windows[id].used) return;
     windows[id].used = false;
     log(LogLevel::INFO, "Window closed");
+}
+
+void minimize_window(std::size_t id) {
+    if (id >= 8 || !windows[id].used) return;
+    windows[id].minimized = true;
+    windows[id].focused = false;
+    log(LogLevel::INFO, "Window minimized");
+}
+
+void maximize_window(std::size_t id) {
+    if (id >= 8 || !windows[id].used) return;
+    windows[id].maximized = !windows[id].maximized;
+    log(LogLevel::INFO, "Window maximized toggled");
 }
 
 }
