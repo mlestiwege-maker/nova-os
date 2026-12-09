@@ -24,4 +24,8 @@ std::uint64_t dispatch(Number number, std::uint64_t arg0, std::uint64_t arg1) {
     return static_cast<std::uint64_t>(-1);
 }
 
+void handle_syscall() {
+    log(LogLevel::INFO, "Syscall handled (stub)");
+}
+
 }
