@@ -7,4 +7,7 @@ void initialize() {
     log(LogLevel::INFO, "Desktop subsystem initialized (stub)");
 }
 
+void render() {
+}
+
 }

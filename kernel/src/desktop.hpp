@@ -4,6 +4,7 @@
 namespace nova::desktop {
 
 void initialize();
+void render();
 
 }
 
