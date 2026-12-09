@@ -9,6 +9,7 @@ void initialize();
 bool create_file(const char *name);
 bool read_file(const char *name, void *buffer, std::size_t size);
 void list_files();
+bool read_sector(unsigned index, unsigned lba, void *buffer);
 
 }
 
