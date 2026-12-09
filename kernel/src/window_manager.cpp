@@ -4,7 +4,14 @@
 namespace nova::window_manager {
 
 void initialize() {
-    log(LogLevel::INFO, "Window manager initialized (stub)");
+    log(LogLevel::INFO, "Window manager initialized");
+}
+
+void create_window(const char *title, std::size_t width, std::size_t height) {
+    (void)title;
+    (void)width;
+    (void)height;
+    log(LogLevel::INFO, "Window created (stub)");
 }
 
 }

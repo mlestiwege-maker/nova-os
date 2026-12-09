@@ -1,9 +1,12 @@
 #ifndef NOVA_WINDOW_MANAGER_HPP
 #define NOVA_WINDOW_MANAGER_HPP
 
+#include <cstdint>
+
 namespace nova::window_manager {
 
 void initialize();
+void create_window(const char *title, std::size_t width, std::size_t height);
 
 }
 
