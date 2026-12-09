@@ -12,4 +12,9 @@ void render() {
     log(LogLevel::INFO, "Desktop rendered");
 }
 
+void show_context_menu(int x, int y) {
+    (void)x; (void)y;
+    log(LogLevel::INFO, "Context menu shown (stub)");
+}
+
 }
