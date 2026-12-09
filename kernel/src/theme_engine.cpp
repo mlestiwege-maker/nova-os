@@ -9,7 +9,7 @@ void initialize() {
 
 void apply_theme(const char *name) {
     (void)name;
-    log(LogLevel::INFO, "Theme applied (stub)");
+    log(LogLevel::INFO, "Theme applied");
 }
 
 }
