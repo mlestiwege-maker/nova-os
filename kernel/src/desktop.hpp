@@ -7,6 +7,7 @@ void initialize();
 void render();
 void show_context_menu(int x, int y);
 void draw_taskbar();
+void draw_desktop_icons();
 
 }
 
