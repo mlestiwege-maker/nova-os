@@ -14,4 +14,9 @@ void create_window(const char *title, std::size_t width, std::size_t height) {
     log(LogLevel::INFO, "Window created (stub)");
 }
 
+void focus_window(std::size_t id) {
+    (void)id;
+    log(LogLevel::INFO, "Window focused (stub)");
+}
+
 }
