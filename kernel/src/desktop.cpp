@@ -25,4 +25,9 @@ void draw_desktop_icons() {
     log(LogLevel::INFO, "Desktop icons drawn (stub)");
 }
 
+void set_resolution(unsigned width, unsigned height) {
+    (void)width; (void)height;
+    log(LogLevel::INFO, "Resolution set (stub)");
+}
+
 }
