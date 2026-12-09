@@ -8,6 +8,7 @@ namespace nova::vfs {
 void initialize();
 bool create_file(const char *name);
 bool read_file(const char *name, void *buffer, std::size_t size);
+void list_files();
 
 }
 
