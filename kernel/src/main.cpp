@@ -2471,6 +2471,7 @@ extern "C" void kmain() {
         }
 
         fb_nova_screen(framebuffer);
+        nova::graphics::set_framebuffer(framebuffer);
 
         // Attach the logger to this framebuffer.
         log_framebuffer = framebuffer;
