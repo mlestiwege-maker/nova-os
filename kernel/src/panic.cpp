@@ -8,4 +8,10 @@ void halt(const char *reason) {
     for (;;) asm volatile("cli; hlt");
 }
 
+void assert_failed(const char *expr, const char *file, int line) {
+    (void)expr; (void)file; (void)line;
+    log(LogLevel::ERROR, "Assertion failed");
+    halt("Assertion failed");
+}
+
 }
