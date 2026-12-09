@@ -19,6 +19,7 @@ namespace nova::window_manager {
 
 void initialize() {
     log(LogLevel::INFO, "Window manager initialized");
+    create_window("NOVA Window", 200, 150, 300, 200);
 }
 
 int create_window(const char *title, int x, int y, int width, int height) {
