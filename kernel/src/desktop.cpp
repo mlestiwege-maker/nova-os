@@ -30,4 +30,9 @@ void set_resolution(unsigned width, unsigned height) {
     log(LogLevel::INFO, "Resolution set (stub)");
 }
 
+void navigate_launcher(int direction) {
+    (void)direction;
+    log(LogLevel::INFO, "Launcher navigation (stub)");
+}
+
 }
