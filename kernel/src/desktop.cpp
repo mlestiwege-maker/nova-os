@@ -17,4 +17,8 @@ void show_context_menu(int x, int y) {
     log(LogLevel::INFO, "Context menu shown (stub)");
 }
 
+void draw_taskbar() {
+    log(LogLevel::INFO, "Taskbar drawn (stub)");
+}
+
 }
