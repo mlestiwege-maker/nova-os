@@ -13,6 +13,7 @@ enum class Number : std::uint64_t {
 
 void initialize();
 std::uint64_t dispatch(Number number, std::uint64_t arg0, std::uint64_t arg1);
+void handle_syscall();
 
 }
 
