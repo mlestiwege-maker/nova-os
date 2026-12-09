@@ -4,6 +4,7 @@
 namespace nova::graphics {
 
 void initialize();
+void draw_pixel(int x, int y, unsigned color);
 
 }
 
