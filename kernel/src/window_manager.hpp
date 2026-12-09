@@ -8,6 +8,7 @@ namespace nova::window_manager {
 void initialize();
 void create_window(const char *title, std::size_t width, std::size_t height);
 void focus_window(std::size_t id);
+void close_window(std::size_t id);
 
 }
 
