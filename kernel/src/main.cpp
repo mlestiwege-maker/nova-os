@@ -392,9 +392,9 @@ void fb_desktop_background(limine_framebuffer *fb) {
     auto *pixels = static_cast<volatile std::uint32_t *>(fb->address);
     const std::size_t stride = fb->pitch / 4;
     for (std::size_t y = 0; y < desktop_bottom; ++y) {
-        const std::uint8_t red = static_cast<std::uint8_t>(4 + y * 5 / desktop_bottom);
-        const std::uint8_t green = static_cast<std::uint8_t>(12 + y * 17 / desktop_bottom);
-        const std::uint8_t blue = static_cast<std::uint8_t>(31 + y * 39 / desktop_bottom);
+        const std::uint8_t red = static_cast<std::uint8_t>(2 + y * 2 / desktop_bottom);
+        const std::uint8_t green = static_cast<std::uint8_t>(8 + y * 12 / desktop_bottom);
+        const std::uint8_t blue = static_cast<std::uint8_t>(24 + y * 40 / desktop_bottom);
         const std::uint32_t color = fb_pixel(fb, red, green, blue);
         for (std::size_t x = 0; x < fb->width; ++x)
             pixels[y * stride + x] = color;
