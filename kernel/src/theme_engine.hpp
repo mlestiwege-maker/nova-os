@@ -4,6 +4,7 @@
 namespace nova::theme_engine {
 
 void initialize();
+void apply_theme(const char *name);
 
 }
 
