@@ -5,19 +5,12 @@
 
 namespace {
 
-struct Window {
-    char title[32];
-    std::size_t width;
-    std::size_t height;
+struct Slot {
+    nova::window_manager::Window window;
     bool used;
-    bool focused;
-    bool minimized;
-    bool maximized;
-    int x;
-    int y;
 };
 
-Window windows[8]{};
+Slot slots[8]{};
 
 }
 
@@ -27,50 +20,79 @@ void initialize() {
     log(LogLevel::INFO, "Window manager initialized");
 }
 
-void create_window(const char *title, std::size_t width, std::size_t height) {
+int create_window(const char *title, int x, int y, int width, int height) {
     for (std::size_t i = 0; i < 8; ++i) {
-        if (!windows[i].used) {
-            for (std::size_t j = 0; j < 31 && title[j] != '\0'; ++j) windows[i].title[j] = title[j];
-            windows[i].title[31] = '\0';
-            windows[i].width = width;
-            windows[i].height = height;
-            windows[i].used = true;
-            windows[i].focused = true;
-            windows[i].minimized = false;
-            windows[i].maximized = false;
-            windows[i].x = 100;
-            windows[i].y = 100;
+        if (!slots[i].used) {
+            slots[i].used = true;
+            slots[i].window.id = static_cast<int>(i);
+            slots[i].window.x = x;
+            slots[i].window.y = y;
+            slots[i].window.width = width;
+            slots[i].window.height = height;
+            slots[i].window.state = WindowState::Normal;
+            slots[i].window.focused = true;
+            slots[i].window.visible = true;
+            slots[i].window.draggable = true;
+            slots[i].window.resizable = true;
+            slots[i].window.title = title;
             log(LogLevel::INFO, "Window created");
-            return;
+            return static_cast<int>(i);
         }
     }
     log(LogLevel::WARNING, "No free window slot");
+    return -1;
 }
 
-void focus_window(std::size_t id) {
-    if (id >= 8 || !windows[id].used) return;
-    for (std::size_t i = 0; i < 8; ++i) windows[i].focused = false;
-    windows[id].focused = true;
-    log(LogLevel::INFO, "Window focused");
-}
-
-void close_window(std::size_t id) {
-    if (id >= 8 || !windows[id].used) return;
-    windows[id].used = false;
+void close_window(int id) {
+    if (id < 0 || id >= 8 || !slots[id].used) return;
+    slots[id].used = false;
+    slots[id].window.state = WindowState::Closed;
     log(LogLevel::INFO, "Window closed");
 }
 
-void minimize_window(std::size_t id) {
-    if (id >= 8 || !windows[id].used) return;
-    windows[id].minimized = true;
-    windows[id].focused = false;
+void minimize_window(int id) {
+    if (id < 0 || id >= 8 || !slots[id].used) return;
+    slots[id].window.state = WindowState::Minimized;
+    slots[id].window.visible = false;
     log(LogLevel::INFO, "Window minimized");
 }
 
-void maximize_window(std::size_t id) {
-    if (id >= 8 || !windows[id].used) return;
-    windows[id].maximized = !windows[id].maximized;
-    log(LogLevel::INFO, "Window maximized toggled");
+void maximize_window(int id) {
+    if (id < 0 || id >= 8 || !slots[id].used) return;
+    slots[id].window.state = WindowState::Maximized;
+    log(LogLevel::INFO, "Window maximized");
+}
+
+void restore_window(int id) {
+    if (id < 0 || id >= 8 || !slots[id].used) return;
+    slots[id].window.state = WindowState::Normal;
+    slots[id].window.visible = true;
+    log(LogLevel::INFO, "Window restored");
+}
+
+void focus_window(int id) {
+    if (id < 0 || id >= 8 || !slots[id].used) return;
+    for (std::size_t i = 0; i < 8; ++i) slots[i].window.focused = false;
+    slots[id].window.focused = true;
+    log(LogLevel::INFO, "Window focused");
+}
+
+void move_window(int id, int x, int y) {
+    if (id < 0 || id >= 8 || !slots[id].used) return;
+    slots[id].window.x = x;
+    slots[id].window.y = y;
+    log(LogLevel::INFO, "Window moved");
+}
+
+void resize_window(int id, int width, int height) {
+    if (id < 0 || id >= 8 || !slots[id].used) return;
+    slots[id].window.width = width;
+    slots[id].window.height = height;
+    log(LogLevel::INFO, "Window resized");
+}
+
+void render_windows() {
+    log(LogLevel::INFO, "Windows rendered (stub)");
 }
 
 }
