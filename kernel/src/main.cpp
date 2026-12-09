@@ -471,9 +471,9 @@ void fb_nova_screen(limine_framebuffer *fb) {
     const std::size_t card_width = available_width > card_gap * 2
         ? (available_width - card_gap * 2) / 3 : available_width / 3;
     const std::size_t card_height = 62;
-    const char *card_titles[3] = {"TERMINAL", "FILE MANAGER", "SYSTEM MONITOR"};
-    const char *card_status[3] = {"OPEN COMMAND LINE", "BROWSE RAM FILES",
-                                  "VIEW SYSTEM STATUS"};
+    const char *card_titles[4] = {"TERMINAL", "FILE MANAGER", "SYSTEM MONITOR", "SETTINGS"};
+    const char *card_status[4] = {"OPEN COMMAND LINE", "BROWSE RAM FILES",
+                                  "VIEW SYSTEM STATUS", "CONFIGURE NOVA"};
     for (std::size_t i = 0; i < 4; ++i) {
         const std::size_t card_x = left + i * (card_width + card_gap);
         fb_rect(fb, card_x, card_y, card_width, card_height, panel);
