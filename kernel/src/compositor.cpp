@@ -8,6 +8,7 @@ void initialize() {
 }
 
 void compose() {
+    log(LogLevel::INFO, "Compositor compose (stub)");
 }
 
 }
