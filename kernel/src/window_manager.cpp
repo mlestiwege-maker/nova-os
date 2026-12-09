@@ -1,6 +1,20 @@
 #include "window_manager.hpp"
 #include "logger.hpp"
 
+namespace {
+
+struct Window {
+    char title[32];
+    std::size_t width;
+    std::size_t height;
+    bool used;
+    bool focused;
+};
+
+Window windows[8]{};
+
+}
+
 namespace nova::window_manager {
 
 void initialize() {
@@ -8,20 +22,32 @@ void initialize() {
 }
 
 void create_window(const char *title, std::size_t width, std::size_t height) {
-    (void)title;
-    (void)width;
-    (void)height;
-    log(LogLevel::INFO, "Window created (stub)");
+    for (std::size_t i = 0; i < 8; ++i) {
+        if (!windows[i].used) {
+            for (std::size_t j = 0; j < 31 && title[j] != '\0'; ++j) windows[i].title[j] = title[j];
+            windows[i].title[31] = '\0';
+            windows[i].width = width;
+            windows[i].height = height;
+            windows[i].used = true;
+            windows[i].focused = true;
+            log(LogLevel::INFO, "Window created");
+            return;
+        }
+    }
+    log(LogLevel::WARNING, "No free window slot");
 }
 
 void focus_window(std::size_t id) {
-    (void)id;
-    log(LogLevel::INFO, "Window focused (stub)");
+    if (id >= 8 || !windows[id].used) return;
+    for (std::size_t i = 0; i < 8; ++i) windows[i].focused = false;
+    windows[id].focused = true;
+    log(LogLevel::INFO, "Window focused");
 }
 
 void close_window(std::size_t id) {
-    (void)id;
-    log(LogLevel::INFO, "Window closed (stub)");
+    if (id >= 8 || !windows[id].used) return;
+    windows[id].used = false;
+    log(LogLevel::INFO, "Window closed");
 }
 
 }
