@@ -4,6 +4,7 @@
 namespace nova::app_manager {
 
 void initialize();
+void launch_app(const char *name);
 
 }
 
