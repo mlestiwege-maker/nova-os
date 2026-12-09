@@ -13,6 +13,8 @@ struct Window {
     bool focused;
     bool minimized;
     bool maximized;
+    int x;
+    int y;
 };
 
 Window windows[8]{};
@@ -36,6 +38,8 @@ void create_window(const char *title, std::size_t width, std::size_t height) {
             windows[i].focused = true;
             windows[i].minimized = false;
             windows[i].maximized = false;
+            windows[i].x = 100;
+            windows[i].y = 100;
             log(LogLevel::INFO, "Window created");
             return;
         }
