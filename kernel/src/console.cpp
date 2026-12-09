@@ -4,6 +4,7 @@
 #include "logger.hpp"
 #include "pmm.hpp"
 #include "ramfs.hpp"
+#include "compositor.hpp"
 #include "keyboard.hpp"
 #include "ata.hpp"
 #include "fat32.hpp"
@@ -726,6 +727,7 @@ void task() {
         if (refresh_sink != nullptr && current_tick - last_refresh_tick >= 100) {
             last_refresh_tick = current_tick;
             refresh_sink();
+            nova::compositor::compose();
         }
         nova::mouse::Event mouse_event{};
         while (nova::mouse::read_event(&mouse_event)) {
