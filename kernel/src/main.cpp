@@ -2449,6 +2449,18 @@ extern "C" void kmain() {
         __init_array[i]();
     }
 
+    // Draw a visible cyberpunk accent bar.
+    if (framebuffer_request.response != nullptr &&
+        framebuffer_request.response->framebuffer_count > 0) {
+        limine_framebuffer *fb0 = framebuffer_request.response->framebuffers[0];
+        for (std::size_t y = 0; y < 20 && y < fb0->height; ++y) {
+            for (std::size_t x = 0; x < fb0->width; ++x) {
+                auto *pixels = static_cast<volatile std::uint32_t *>(fb0->address);
+                pixels[y * (fb0->pitch / 4) + x] = 0x0000FFFF;
+            }
+        }
+    }
+
     // Verify that the bootloader supplied a framebuffer.
     if (framebuffer_request.response == nullptr ||
         framebuffer_request.response->framebuffer_count < 1) {
