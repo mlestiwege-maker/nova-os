@@ -6,6 +6,7 @@ namespace nova::desktop {
 void initialize();
 void render();
 void show_context_menu(int x, int y);
+void draw_taskbar();
 
 }
 
