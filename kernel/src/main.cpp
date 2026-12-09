@@ -688,12 +688,12 @@ void open_launcher() {
     launcher_y = desktop_bottom - launcher_height - 8;
     capture_launcher_background();
     launcher_visible = true;
-    const auto panel = fb_pixel(log_framebuffer, 10, 19, 36);
-    const auto title = fb_pixel(log_framebuffer, 20, 42, 74);
-    const auto border = fb_pixel(log_framebuffer, 56, 112, 176);
-    const auto white = fb_pixel(log_framebuffer, 225, 238, 255);
-    const auto muted = fb_pixel(log_framebuffer, 145, 175, 210);
-    const auto blue = fb_pixel(log_framebuffer, 65, 165, 255);
+    const auto panel = fb_pixel(log_framebuffer, 8, 18, 40);
+    const auto title = fb_pixel(log_framebuffer, 0, 200, 255);
+    const auto border = fb_pixel(log_framebuffer, 0, 255, 200);
+    const auto white = fb_pixel(log_framebuffer, 230, 250, 255);
+    const auto muted = fb_pixel(log_framebuffer, 120, 220, 255);
+    const auto blue = fb_pixel(log_framebuffer, 0, 220, 255);
     fb_rect(log_framebuffer, launcher_x, launcher_y,
             launcher_width, launcher_height, border);
     fb_rect(log_framebuffer, launcher_x + 1, launcher_y + 1,
@@ -1874,7 +1874,7 @@ void framebuffer_refresh() {
     const std::size_t x = log_framebuffer->width > 170
         ? log_framebuffer->width - 155 : 8;
     const auto panel = fb_pixel(log_framebuffer, 15, 23, 43);
-    const auto muted = fb_pixel(log_framebuffer, 145, 175, 210);
+    const auto muted = fb_pixel(log_framebuffer, 120, 220, 255);
     fb_rect(log_framebuffer, x - 4, 5, log_framebuffer->width - x,
             32, panel);
     char uptime[32] = "UPTIME ";
