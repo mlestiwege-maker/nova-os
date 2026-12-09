@@ -13,4 +13,8 @@ void compose() {
     log(LogLevel::INFO, "Compositor compose");
 }
 
+void enable_double_buffer() {
+    log(LogLevel::INFO, "Double buffering enabled (stub)");
+}
+
 }

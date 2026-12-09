@@ -5,6 +5,7 @@ namespace nova::compositor {
 
 void initialize();
 void compose();
+void enable_double_buffer();
 
 }
 
