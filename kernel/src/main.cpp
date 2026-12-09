@@ -20,6 +20,10 @@
 #include "window_manager.hpp"
 #include "desktop.hpp"
 #include "panic.hpp"
+#include "compositor.hpp"
+#include "input_manager.hpp"
+#include "theme_engine.hpp"
+#include "app_manager.hpp"
 
 // ============================================================
 // LIMINE BOOT PROTOCOL REQUESTS
@@ -2540,6 +2544,10 @@ extern "C" void kmain() {
     nova::graphics::initialize();
     nova::window_manager::initialize();
     nova::desktop::initialize();
+    nova::compositor::initialize();
+    nova::input_manager::initialize();
+    nova::theme_engine::initialize();
+    nova::app_manager::initialize();
     if (rsdp_request.response == nullptr || rsdp_request.response->address == nullptr) {
         nova::log(nova::LogLevel::ERROR, "ACPI RSDP unavailable");
         hcf();
