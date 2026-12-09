@@ -21,4 +21,8 @@ bool read_file(const char *name, void *buffer, std::size_t size) {
     return false;
 }
 
+void list_files() {
+    log(LogLevel::INFO, "VFS list_files (stub)");
+}
+
 }
