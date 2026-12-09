@@ -1,4 +1,5 @@
 #include "window_manager.hpp"
+#include "graphics.hpp"
 #include "logger.hpp"
 
 #include <cstddef>
@@ -92,7 +93,15 @@ void resize_window(int id, int width, int height) {
 }
 
 void render_windows() {
-    log(LogLevel::INFO, "Windows rendered (stub)");
+    for (std::size_t i = 0; i < 8; ++i) {
+        if (!slots[i].used || !slots[i].window.visible) continue;
+        for (int y = 0; y < 20; ++y) {
+            for (int x = 0; x < (int)slots[i].window.width; ++x) {
+                nova::graphics::draw_pixel(slots[i].window.x + x, slots[i].window.y + y, 0x00224488);
+            }
+        }
+    }
+    log(LogLevel::INFO, "Windows rendered");
 }
 
 }
