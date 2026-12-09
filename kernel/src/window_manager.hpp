@@ -11,6 +11,7 @@ void focus_window(std::size_t id);
 void close_window(std::size_t id);
 void minimize_window(std::size_t id);
 void maximize_window(std::size_t id);
+void move_window(std::size_t id, int x, int y);
 
 }
 
