@@ -21,4 +21,8 @@ void draw_taskbar() {
     log(LogLevel::INFO, "Taskbar drawn (stub)");
 }
 
+void draw_desktop_icons() {
+    log(LogLevel::INFO, "Desktop icons drawn (stub)");
+}
+
 }
